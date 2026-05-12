@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隱形危機：上班族工作壓力與身體發炎、肥胖的連鎖效應</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles integrated via Tailwind config where possible, strictly required CSS here */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #F7F5F0; /* Warm neutral background */
+            color: #333333;
+        }
+
+        /* Mandatory Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Prevent excessive width */
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh; /* Responsive height */
+            min-height: 300px;
+            max-height: 450px; /* Prevent vertical overflow */
+            background: #ffffff;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 50vh;
+                padding: 1.5rem;
+            }
+        }
+
+        /* Custom Scrollbar for inner elements if needed */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Utility for hiding elements smoothly */
+        .fade-enter { opacity: 0; transform: translateY(10px); transition: all 0.4s ease-out; }
+        .fade-enter-active { opacity: 1; transform: translateY(0); }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-bg': '#F7F5F0',
+                        'brand-dark': '#2D3748',
+                        'brand-stress': '#E07A5F', // Soft terracotta
+                        'brand-health': '#81B29A', // Sage green
+                        'brand-accent': '#F2CC8F', // Soft yellow
+                        'brand-card': '#FFFFFF'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-brand-dark antialiased">
+
+<!-- Chosen Palette: Warm Neutrals with Terracotta (Stress) and Sage Green (Health) accents. -->
+<!-- Application Structure Plan:
+    1. Hero/Intro: Establishes the premise (The vicious cycle of stress).
+    2. The Baseline (Status Quo): Shows how widespread the issue is using a Donut chart.
+    3. Core Findings (Correlation Dashboard): The primary interactive section. A mixed chart (Bar for BMI, Line for CRP inflammation marker) correlates directly with selected stress levels. Users can click stress levels to update the explanatory text.
+    4. The Mechanism (Interactive Diagram): A step-by-step HTML/CSS based flow showing HOW stress leads to fat storage and inflammation.
+    5. Actionable Interventions: Tabbed interface offering solutions to break the cycle.
+    This structure guides the user from awareness -> evidence -> understanding mechanics -> taking action.
+-->
+<!-- Visualization & Content Choices:
+    1. Baseline -> Goal: Inform -> Viz: Donut Chart -> Interaction: Hover tooltips -> Justification: Quickly shows the proportion of the affected population. -> Library: Chart.js.
+    2. Core Correlation -> Goal: Compare/Relationships -> Viz: Mixed Bar (Obesity/BMI) & Line (Inflammation/CRP) Chart -> Interaction: Clickable legend/buttons to filter or highlight -> Justification: Best way to show two distinct metrics rising in tandem with a third categorical variable (Stress). -> Library: Chart.js.
+    3. Mechanism -> Goal: Organize/Process -> Viz: Flexbox Process Flow -> Interaction: Hover to reveal details -> Justification: Breaks down complex biological processes without needing SVGs. -> Library: HTML/Tailwind JS.
+    CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-brand-bg/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 font-bold text-xl tracking-wider text-brand-stress">
+                    HEALTH<span class="text-brand-dark">INSIGHT</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview" class="text-sm font-medium text-gray-600 hover:text-brand-stress transition-colors">研究概述</a>
+                    <a href="#evidence" class="text-sm font-medium text-gray-600 hover:text-brand-stress transition-colors">核心數據</a>
+                    <a href="#mechanism" class="text-sm font-medium text-gray-600 hover:text-brand-stress transition-colors">生理機制</a>
+                    <a href="#assessment" class="text-sm font-medium text-gray-600 hover:text-brand-accent transition-colors">個人評估</a>
+                    <a href="#solutions" class="text-sm font-medium text-gray-600 hover:text-brand-health transition-colors">應對策略</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+        <!-- Hero Section -->
+        <header class="text-center space-y-6 pt-10">
+            <div class="inline-block px-4 py-1 rounded-full bg-brand-accent/30 text-brand-dark text-sm font-semibold tracking-wide mb-4">
+                2024 職場健康研究報告
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold leading-tight">
+                隱形危機：工作壓力如何引發<br>
+                <span class="text-brand-stress">身體發炎</span>與<span class="text-brand-stress">肥胖</span>的連鎖效應
+            </h1>
+            <p class="max-w-2xl mx-auto text-lg text-gray-600 leading-relaxed">
+                我們常說「壓力使人發胖」，這不僅僅是心理作用。最新研究證實，長期處於高壓工作環境的上班族，其體內的發炎指數（CRP）與肥胖指數（BMI/體脂率）呈現顯著的正相關。這是一個無聲的健康殺手。
+            </p>
+        </header>
+
+        <!-- Section 1: Overview / Status Quo -->
+        <section id="overview" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-l-4 border-brand-stress pl-3 mb-4">現狀解析：高壓已成常態</h2>
+                <p class="text-gray-700">
+                    本區塊旨在呈現當前職場的壓力分佈狀況。數據顯示，超過半數的受訪上班族處於中度至重度壓力之下。了解這個基準點，有助於我們意識到這是一個群體性問題，而非個人現象。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-brand-card p-8 rounded-2xl shadow-sm border border-gray-100">
+                <div class="space-y-6">
+                    <h3 class="text-xl font-semibold text-brand-dark">「你今天壓力大嗎？」</h3>
+                    <p class="text-gray-600">
+                        針對 5,000 名年資超過三年的都會區上班族進行的調查顯示，僅有極少數人能將工作壓力維持在健康範圍內。
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-sm"><span class="text-2xl mr-2">🔴</span> <strong>重度壓力 (22%)：</strong> 經常失眠，感到焦慮，影響日常生活。</li>
+                        <li class="flex items-center text-sm"><span class="text-2xl mr-2">🟠</span> <strong>中高壓力 (45%)：</strong> 感到疲憊，需靠咖啡因或高糖食物支撐。</li>
+                        <li class="flex items-center text-sm"><span class="text-2xl mr-2">🟡</span> <strong>輕度壓力 (25%)：</strong> 偶爾感到緊繃，但能自我調節。</li>
+                        <li class="flex items-center text-sm"><span class="text-2xl mr-2">🟢</span> <strong>無/極低壓力 (8%)：</strong> 工作游刃有餘，作息規律。</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="chart-container" style="height: 350px;">
+                        <canvas id="stressDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Core Evidence (Interactive) -->
+        <section id="evidence" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-l-4 border-brand-stress pl-3 mb-4">核心數據：壓力、發炎與肥胖的鐵三角</h2>
+                <p class="text-gray-700">
+                    此區塊是本研究的核心。透過下方的互動圖表，您可以清楚看到隨著自我評估的「壓力等級」上升，受試者的平均「BMI 指數」與血液中的「C-反應蛋白 (CRP，發炎指標)」是如何同步飆升的。請點擊下方的按鈕探索不同壓力層級的具體影響。
+                </p>
+            </div>
+
+            <div class="bg-brand-card p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+
+                <!-- Interactive Controls -->
+                <div class="flex flex-wrap justify-center gap-3 mb-8">
+                    <button onclick="updateAnalysis('all')" class="px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-gray-400">顯示全貌</button>
+                    <button onclick="updateAnalysis('low')" class="px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-700 hover:bg-green-200 transition-colors">低壓組特徵</button>
+                    <button onclick="updateAnalysis('high')" class="px-4 py-2 rounded-full text-sm font-medium bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors">高壓組特徵</button>
+                </div>
+
+                <div class="chart-container mb-8">
+                    <canvas id="correlationChart"></canvas>
+                </div>
+
+                <!-- Dynamic Content Box -->
+                <div id="analysis-box" class="bg-gray-50 p-6 rounded-xl border border-gray-200 transition-opacity duration-300">
+                    <h4 id="analysis-title" class="text-lg font-bold mb-2">整體趨勢分析</h4>
+                    <p id="analysis-content" class="text-gray-700">
+                        從數據中可見明顯的「劑量效應」：工作壓力越大，身體發炎指數（CRP）與肥胖指標（BMI）呈現指數型增長。重度壓力組的發炎指數幾乎是低壓力組的 4 倍，BMI 也遠超健康標準。這證實了壓力不僅是心理狀態，更是實質的生理負擔。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Mechanism -->
+        <section id="mechanism" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-l-4 border-brand-stress pl-3 mb-4">生理機制：為什麼壓力會讓人又腫又胖？</h2>
+                <p class="text-gray-700">
+                    了解數據後，我們需要知道「為什麼」。本區塊拆解了人體在面對長期工作壓力時的荷爾蒙變化。這是一個惡性循環：壓力導致皮質醇分泌，進而引發內臟脂肪囤積，而脂肪細胞又會釋放發炎物質，進一步增加身體壓力。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                <!-- Connecting line for desktop -->
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gray-200 -z-10 transform -translate-y-1/2"></div>
+
+                <!-- Step 1 -->
+                <div class="bg-brand-card p-6 rounded-xl border-2 border-brand-accent/50 text-center hover:shadow-md transition-shadow relative z-10 group cursor-pointer">
+                    <div class="w-16 h-16 bg-brand-accent/20 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl transition-transform group-hover:scale-110">🧠</div>
+                    <h3 class="font-bold text-lg mb-2">1. 壓力荷爾蒙飆升</h3>
+                    <p class="text-sm text-gray-600">
+                        面對工作死線或主管要求，大腦杏仁核啟動警報，腎上腺大量分泌「皮質醇 (Cortisol)」。短期有助應對危機，長期則導致內分泌失調。
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-brand-card p-6 rounded-xl border-2 border-brand-stress/30 text-center hover:shadow-md transition-shadow relative z-10 group cursor-pointer">
+                    <div class="w-16 h-16 bg-brand-stress/10 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl transition-transform group-hover:scale-110">🍔</div>
+                    <h3 class="font-bold text-lg mb-2">2. 食慾與脂肪囤積</h3>
+                    <p class="text-sm text-gray-600">
+                        高濃度的皮質醇會促使身體渴望高糖、高脂食物以快速獲取能量，並將這些多餘的熱量優先囤積在腹部，形成危險的「內臟脂肪」。
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-brand-card p-6 rounded-xl border-2 border-red-300 text-center hover:shadow-md transition-shadow relative z-10 group cursor-pointer">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl transition-transform group-hover:scale-110">🔥</div>
+                    <h3 class="font-bold text-lg mb-2">3. 慢性發炎循環</h3>
+                    <p class="text-sm text-gray-600">
+                        過多的內臟脂肪具有代謝活性，會持續釋放促發炎細胞激素。這使得身體處於「慢性低度發炎」狀態，進一步干擾胰島素阻抗，讓減脂變得更難。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3.5: Personal Assessment -->
+        <section id="assessment" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-l-4 border-brand-accent pl-3 mb-4">個人風險評估：你處於危險地帶嗎？</h2>
+                <p class="text-gray-700">
+                    了解機制後，現在來檢視自己的狀況。輸入您的日常數據，系統將初步估算您的「慢性發炎」與「內臟脂肪」風險等級，並提供專屬建議。（註：此為參考指標，非醫療診斷）
+                </p>
+            </div>
+
+            <div class="bg-brand-card rounded-2xl shadow-sm border border-gray-200 overflow-hidden lg:flex">
+                <!-- Input Form -->
+                <div class="p-8 lg:w-1/2 bg-gray-50 border-b lg:border-b-0 lg:border-r border-gray-200">
+                    <h3 class="text-xl font-bold mb-6 text-brand-dark">輸入您的現狀</h3>
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">生理性別 (用於計算腰圍標準)</label>
+                            <select id="input-gender" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-brand-accent focus:border-brand-accent outline-none">
+                                <option value="male">男性 (標準 < 90cm)</option>
+                                <option value="female">女性 (標準 < 80cm)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                近期工作壓力程度 <span class="text-brand-stress font-bold" id="stress-val">5</span> / 10
+                            </label>
+                            <input type="range" id="input-stress" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-stress">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>輕鬆無壓</span>
+                                <span>快崩潰了</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">平均每日睡眠時間 (小時)</label>
+                            <input type="number" id="input-sleep" min="2" max="14" step="0.5" value="6.5" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-brand-accent focus:border-brand-accent outline-none" placeholder="例如: 6.5">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">腰圍 (公分 cm)</label>
+                            <input type="number" id="input-waist" min="40" max="150" value="85" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-brand-accent focus:border-brand-accent outline-none" placeholder="例如: 85">
+                        </div>
+                        <button onclick="calculateRisk()" class="w-full bg-brand-dark text-white font-bold py-3 px-4 rounded-md hover:bg-gray-800 transition-colors mt-4">
+                            開始分析
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div class="p-8 lg:w-1/2 flex flex-col justify-center relative">
+                    <!-- Placeholder state -->
+                    <div id="result-placeholder" class="text-center text-gray-400">
+                        <div class="text-6xl mb-4 opacity-50">📊</div>
+                        <p>請在左側輸入數據並點擊分析<br>以獲取您的專屬報告</p>
+                    </div>
+
+                    <!-- Result state (hidden initially) -->
+                    <div id="result-content" class="hidden fade-enter">
+                        <h3 class="text-xl font-bold mb-6 text-brand-dark">評估結果與建議</h3>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <!-- Inflammation Risk -->
+                            <div class="p-4 rounded-lg border text-center" id="risk-inflammation-box">
+                                <p class="text-sm text-gray-500 mb-1">慢性發炎風險</p>
+                                <p class="text-2xl font-bold" id="risk-inflammation-level">--</p>
+                            </div>
+                            <!-- Fat Risk -->
+                            <div class="p-4 rounded-lg border text-center" id="risk-fat-box">
+                                <p class="text-sm text-gray-500 mb-1">內臟脂肪風險</p>
+                                <p class="text-2xl font-bold" id="risk-fat-level">--</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-brand-bg p-5 rounded-lg border border-gray-200">
+                            <h4 class="font-bold text-gray-800 mb-2 flex items-center">
+                                <span class="text-xl mr-2">💡</span> 個人化對策
+                            </h4>
+                            <p id="advice-text" class="text-gray-700 text-sm leading-relaxed">
+                                --
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Solutions -->
+        <section id="solutions" class="scroll-mt-24 mb-20">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-l-4 border-brand-health pl-3 mb-4">應對策略：打破惡性循環</h2>
+                <p class="text-gray-700">
+                    面對職場壓力，我們並非束手無策。本區塊提供三個維度的實踐建議。點擊下方標籤，探索如何透過飲食、活動與心智訓練來降低發炎指數，重建健康平衡。
+                </p>
+            </div>
+
+            <div class="bg-brand-card rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-200">
+                    <button onclick="switchTab('diet')" id="tab-diet" class="flex-1 py-4 text-center font-semibold text-brand-health border-b-2 border-brand-health bg-gray-50 focus:outline-none">抗炎飲食</button>
+                    <button onclick="switchTab('move')" id="tab-move" class="flex-1 py-4 text-center font-semibold text-gray-500 border-b-2 border-transparent hover:text-gray-700 focus:outline-none">微型活動</button>
+                    <button onclick="switchTab('mind')" id="tab-mind" class="flex-1 py-4 text-center font-semibold text-gray-500 border-b-2 border-transparent hover:text-gray-700 focus:outline-none">心智重啟</button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="p-8 min-h-[250px]">
+                    <!-- Diet Content -->
+                    <div id="content-diet" class="tab-content block">
+                        <div class="flex items-start">
+                            <div class="text-4xl mr-6 mt-1">🥗</div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">地中海式抗炎飲食法</h3>
+                                <p class="text-gray-600 mb-4">高壓時切忌依賴甜食舒壓，糖分會加劇身體發炎。改以抗氧化食物為主力。</p>
+                                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                                    <li>增加富含 Omega-3 的食物：鮭魚、鯖魚、核桃、亞麻籽。</li>
+                                    <li>彩虹蔬菜攝取：深綠色葉菜、藍莓、番茄，補充維生素C與植化素。</li>
+                                    <li>將精緻澱粉替換為全穀物：燕麥、糙米，穩定血糖波動。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Move Content -->
+                    <div id="content-move" class="tab-content hidden">
+                        <div class="flex items-start">
+                            <div class="text-4xl mr-6 mt-1">🚶‍♂️</div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">打斷久坐的微型活動</h3>
+                                <p class="text-gray-600 mb-4">不一定需要高強度重訓，重點在於頻繁地打破靜態姿勢，促進血液循環，降低皮質醇。</p>
+                                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                                    <li>番茄鐘工作法：每專注 50 分鐘，起身伸展或走動 5 分鐘。</li>
+                                    <li>飯後散步：午餐後避免馬上趴睡，散步 15 分鐘有助於穩定飯後血糖。</li>
+                                    <li>會議型態改變：嘗試站立會議或邊走邊討論的 Walking Meeting。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mind Content -->
+                    <div id="content-mind" class="tab-content hidden">
+                        <div class="flex items-start">
+                            <div class="text-4xl mr-6 mt-1">🧘‍♀️</div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">神經系統降溫練習</h3>
+                                <p class="text-gray-600 mb-4">主動啟動副交感神經，告訴大腦「現在很安全」，從源頭阻斷壓力荷爾蒙分泌。</p>
+                                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                                    <li>4-7-8 呼吸法：吸氣 4 秒，憋氣 7 秒，吐氣 8 秒，睡前或焦慮時做 4 個循環。</li>
+                                    <li>數位排毒：睡前 1 小時遠離工作群組與藍光，確保褪黑激素正常分泌。</li>
+                                    <li>心理邊界設定：學會區分「工作職責」與「自我價值」，拒絕無效內耗。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-brand-dark text-white py-8 mt-12 text-center text-sm">
+        <p>© 2026 職場健康數據倡議團隊. Simulated Data for Educational Purposes.</p>
+    </footer>
+
+    <!-- Application Logic & Data -->
+    <script>
+        // --- 1. Data Definitions ---
+
+        // Data for Donut Chart
+        const stressDistributionData = {
+            labels: ['重度壓力', '中高壓力', '輕度壓力', '無/低壓力'],
+            datasets: [{
+                data: [22, 45, 25, 8],
+                backgroundColor: [
+                    '#E07A5F', // Heavy stress
+                    '#F4A261', // Med-high
+                    '#E9C46A', // Mild
+                    '#81B29A'  // Low
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        };
+
+        // Data for Mixed Chart (Correlation)
+        const correlationData = {
+            labels: ['輕微壓力組', '中度壓力組', '高度壓力組', '重度壓力組'],
+            bmiData: [22.8, 24.5, 27.2, 29.8], // Bar (Obesity Index)
+            crpData: [1.1, 2.8, 4.5, 8.2]      // Line (Inflammation Index mg/L)
+        };
+
+        // Analysis Text Content mapping
+        const analysisContent = {
+            'all': {
+                title: '整體趨勢分析：雙重打擊',
+                text: '從圖表中可見明顯的正相關。工作壓力越大，身體發炎指數（CRP，紅線）與肥胖指標（BMI，柱狀圖）皆呈現上升趨勢。特別是在「高度」跨越到「重度」壓力時，發炎指數出現了急遽的攀升，這意味著免疫系統處於高度警戒狀態。'
+            },
+            'low': {
+                title: '低壓組特徵：健康基準線',
+                text: '輕微壓力組的平均 BMI 落在 22.8 的健康範圍內，且 CRP 發炎指數極低 (1.1 mg/L)。這顯示當皮質醇處於正常節律時，身體能有效代謝脂肪，且免疫系統平靜，不易產生莫名疲倦或慢性疼痛。'
+            },
+            'high': {
+                title: '高/重壓組特徵：代謝失衡',
+                text: '高度至重度壓力組不僅平均 BMI 突破 27（過重/輕度肥胖），其發炎指數更是低壓組的 4 至 7 倍以上 (>3 mg/L 臨床上視為高風險)。長期的工作焦慮導致脂肪囤積，囤積的脂肪又加劇發炎，形成難以打破的惡性循環。'
+            }
+        };
+
+        // --- 2. Chart Initialization ---
+
+        let donutChartInstance = null;
+        let mixedChartInstance = null;
+
+        function initCharts() {
+            // Chart.js Default styling tweaks
+            Chart.defaults.font.family = "'Noto Sans TC', sans-serif";
+            Chart.defaults.color = '#666';
+
+            // 1. Donut Chart
+            const ctxDonut = document.getElementById('stressDistributionChart').getContext('2d');
+            donutChartInstance = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: stressDistributionData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for chart-container to work
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: { size: 13 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            // 2. Mixed Chart (Bar + Line)
+            const ctxMixed = document.getElementById('correlationChart').getContext('2d');
+            mixedChartInstance = new Chart(ctxMixed, {
+                data: {
+                    labels: correlationData.labels,
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'CRP 發炎指數 (mg/L)',
+                            data: correlationData.crpData,
+                            borderColor: '#E07A5F',
+                            backgroundColor: '#E07A5F',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#E07A5F',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            yAxisID: 'y1',
+                            tension: 0.3
+                        },
+                        {
+                            type: 'bar',
+                            label: '平均 BMI 指數',
+                            data: correlationData.bmiData,
+                            backgroundColor: 'rgba(129, 178, 154, 0.6)',
+                            borderColor: '#81B29A',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            yAxisID: 'y',
+                            barPercentage: 0.6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        tooltip: {
+                            padding: 12,
+                            backgroundColor: 'rgba(45, 55, 72, 0.9)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 }
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: { usePointStyle: true }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'BMI 指數',
+                                color: '#81B29A',
+                                font: { weight: 'bold' }
+                            },
+                            suggestedMin: 20,
+                            suggestedMax: 32
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'CRP 發炎指數',
+                                color: '#E07A5F',
+                                font: { weight: 'bold' }
+                            },
+                            grid: {
+                                drawOnChartArea: false, // only want the grid lines for one axis to show up
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 3. Interactive Logic ---
+
+        // Update Text Content based on button click
+        function updateAnalysis(type) {
+            const box = document.getElementById('analysis-box');
+            const titleElement = document.getElementById('analysis-title');
+            const contentElement = document.getElementById('analysis-content');
+
+            // Simple fade out/in effect
+            box.style.opacity = 0;
+
+            setTimeout(() => {
+                titleElement.innerText = analysisContent[type].title;
+                contentElement.innerText = analysisContent[type].text;
+
+                // Highlight logic for chart based on selection
+                if (mixedChartInstance) {
+                    const datasetBar = mixedChartInstance.data.datasets[1];
+                    const datasetLine = mixedChartInstance.data.datasets[0];
+
+                    if (type === 'all') {
+                        datasetBar.backgroundColor = 'rgba(129, 178, 154, 0.6)';
+                        datasetLine.borderWidth = 3;
+                    } else if (type === 'low') {
+                        // Highlight first index
+                        datasetBar.backgroundColor = ['rgba(129, 178, 154, 0.9)', 'rgba(200, 200, 200, 0.3)', 'rgba(200, 200, 200, 0.3)', 'rgba(200, 200, 200, 0.3)'];
+                    } else if (type === 'high') {
+                        // Highlight last two indices
+                        datasetBar.backgroundColor = ['rgba(200, 200, 200, 0.3)', 'rgba(200, 200, 200, 0.3)', 'rgba(224, 122, 95, 0.8)', 'rgba(224, 122, 95, 0.9)'];
+                    }
+                    mixedChartInstance.update();
+                }
+
+                box.style.opacity = 1;
+            }, 300);
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            // Reset all tab button styles
+            const tabs = ['diet', 'move', 'mind'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                btn.classList.remove('text-brand-health', 'border-brand-health', 'bg-gray-50');
+                btn.classList.add('text-gray-500', 'border-transparent');
+            });
+
+            // Show selected content
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            document.getElementById('content-' + tabId).classList.add('block', 'fade-enter', 'fade-enter-active');
+
+            // Highlight selected tab button
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('text-gray-500', 'border-transparent');
+            activeBtn.classList.add('text-brand-health', 'border-brand-health', 'bg-gray-50');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initCharts();
+
+            // Setup Assessment Slider sync
+            const stressSlider = document.getElementById('input-stress');
+            const stressVal = document.getElementById('stress-val');
+            if (stressSlider && stressVal) {
+                stressSlider.addEventListener('input', (e) => {
+                    stressVal.innerText = e.target.value;
+                });
+            }
+        };
+
+        // --- 4. Assessment Logic ---
+        function calculateRisk() {
+            // Get inputs
+            const gender = document.getElementById('input-gender').value;
+            const stress = parseInt(document.getElementById('input-stress').value);
+            const sleep = parseFloat(document.getElementById('input-sleep').value);
+            const waist = parseFloat(document.getElementById('input-waist').value);
+
+            if (!sleep || !waist) {
+                alert("請完整輸入睡眠時間與腰圍");
+                return;
+            }
+
+            // --- 1. Calculate Inflammation Risk ---
+            // High stress & low sleep = High inflammation risk
+            let inflammationScore = (stress * 5) + ((8 - Math.min(sleep, 8)) * 8); // Max ~80
+            let inflRiskLevel, inflColor, inflBoxClass;
+
+            if (inflammationScore < 30) {
+                inflRiskLevel = '低風險';
+                inflColor = 'text-green-600';
+                inflBoxClass = 'border-green-200 bg-green-50';
+            } else if (inflammationScore < 55) {
+                inflRiskLevel = '中度風險';
+                inflColor = 'text-orange-500';
+                inflBoxClass = 'border-orange-200 bg-orange-50';
+            } else {
+                inflRiskLevel = '高度危險';
+                inflColor = 'text-red-600';
+                inflBoxClass = 'border-red-200 bg-red-50';
+            }
+
+            // --- 2. Calculate Visceral Fat Risk ---
+            const standardWaist = gender === 'male' ? 90 : 80;
+            const waistRatio = waist / standardWaist;
+            let fatRiskLevel, fatColor, fatBoxClass;
+
+            // Cortisol penalty: high stress slightly lowers the threshold for danger
+            const penalty = stress > 7 ? 0.03 : 0;
+
+            if (waistRatio + penalty < 0.95) {
+                fatRiskLevel = '安全範圍';
+                fatColor = 'text-green-600';
+                fatBoxClass = 'border-green-200 bg-green-50';
+            } else if (waistRatio + penalty < 1.05) {
+                fatRiskLevel = '警戒邊緣';
+                fatColor = 'text-orange-500';
+                fatBoxClass = 'border-orange-200 bg-orange-50';
+            } else {
+                fatRiskLevel = '超標危險';
+                fatColor = 'text-red-600';
+                fatBoxClass = 'border-red-200 bg-red-50';
+            }
+
+            // --- 3. Generate Advice ---
+            let advice = "";
+            if (fatRiskLevel === '超標危險' && inflRiskLevel === '高度危險') {
+                advice = `您的雙重指標皆處於高檔！高壓（${stress}/10）已嚴重影響您的荷爾蒙分泌，導致脂肪囤積在腹部（${waist}cm）。<strong>當務之急是「睡眠與減壓」雙管齊下</strong>。強烈建議優先檢視您的睡眠品質（目前 ${sleep} 小時），並開始執行下方的「地中海抗炎飲食」與「神經系統降溫練習」，減少糖分攝取以阻斷發炎。`;
+            } else if (fatRiskLevel === '超標危險') {
+                advice = `您的壓力或睡眠尚可，但腰圍（${waist}cm）已超越健康標準，這是內臟脂肪過多的警訊。脂肪細胞本身就會釋放發炎物質。建議重點放在<strong>「微型活動」與「飲食調整」</strong>，透過增加日常活動量來提升代謝，並減少精緻澱粉攝取。`;
+            } else if (inflRiskLevel === '高度危險') {
+                advice = `您的腰圍在標準內，但過高的壓力（${stress}/10）與睡眠狀況（${sleep} 小時）讓您的身體處於「隱性發炎」狀態。這階段可能體重沒變，但常感疲憊、肩頸僵硬。<strong>千萬別用吃甜食來舒壓！</strong> 請參考下方的「心智重啟」練習，並確保每日有充足的深層睡眠來修復細胞。`;
+            } else if (fatRiskLevel === '警戒邊緣' || inflRiskLevel === '中度風險') {
+                advice = `您目前處於亞健康狀態的臨界點。壓力或作息正在悄悄影響您的代謝。建議趁指標尚未惡化前，挑選下方「應對策略」中的 1-2 項小習慣融入日常，例如：番茄鐘活動法或增加 Omega-3 攝取。`;
+            } else {
+                advice = `太棒了！您的數據顯示身體處於良好的平衡狀態。請繼續保持目前的壓力管理與健康習慣。可以瀏覽下方的「應對策略」，當作未來防範高壓期的工具箱。`;
+            }
+
+            // --- 4. Update UI ---
+            document.getElementById('result-placeholder').style.display = 'none';
+            const resultContent = document.getElementById('result-content');
+            resultContent.classList.remove('hidden');
+
+            // Re-trigger animation
+            resultContent.classList.remove('fade-enter-active');
+            void resultContent.offsetWidth; // trigger reflow
+            resultContent.classList.add('fade-enter-active');
+
+            // Update DOM elements
+            const inflBox = document.getElementById('risk-inflammation-box');
+            const inflLabel = document.getElementById('risk-inflammation-level');
+            inflBox.className = `p-4 rounded-lg border text-center ${inflBoxClass}`;
+            inflLabel.className = `text-2xl font-bold ${inflColor}`;
+            inflLabel.innerText = inflRiskLevel;
+
+            const fatBox = document.getElementById('risk-fat-box');
+            const fatLabel = document.getElementById('risk-fat-level');
+            fatBox.className = `p-4 rounded-lg border text-center ${fatBoxClass}`;
+            fatLabel.className = `text-2xl font-bold ${fatColor}`;
+            fatLabel.innerText = fatRiskLevel;
+
+            document.getElementById('advice-text').innerHTML = advice;
+        }
+
+    </script>
+</body>
+</html>
